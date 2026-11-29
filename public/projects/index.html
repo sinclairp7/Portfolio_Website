@@ -3,16 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
   <title>Projects | Payton Sinclair</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <meta name="description" content="Projects by Payton Sinclair. Coming soon.">
-  <meta name="robots" content="noindex"> <!-- remove this line when the page is finished -->
+  <meta name="description" content="Projects by Payton Sinclair: portfolio website, homelab, and SIEM.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
 </head>
-<body class="page">
+<body class="page page-fill">
+
+  <!-- Pixel sprites for the quest log -->
+  <svg class="sprite-sheet" aria-hidden="true" focusable="false">
+    <!-- Padlock for locked quests -->
+    <symbol id="px-lock" viewBox="0 0 13 13">
+      <rect x="4" y="1" width="5" height="1" fill="#0b0f1a"/>
+      <rect x="3" y="2" width="1" height="3" fill="#0b0f1a"/>
+      <rect x="9" y="2" width="1" height="3" fill="#0b0f1a"/>
+      <rect x="2" y="5" width="9" height="7" fill="#0b0f1a"/>
+      <rect x="6" y="7" width="1" height="3" fill="#b8a890"/>
+    </symbol>
+  </svg>
+
   <header>
     <nav class="topnav" aria-label="Main">
       <a href="/">Home</a>
@@ -23,12 +36,89 @@
     </nav>
   </header>
 
-  <main class="construction">
-    <h1>LOADING <span class="spinner" aria-hidden="true">-</span></h1>
-    <p class="construction-note">Under Construction</p>
+  <main class="projects">
+    <section class="quest-log">
+      <h1>QUEST LOG</h1>
+      <p class="log-sub">Select a quest to read its record.</p>
+
+        <ul class="quests" tabindex="0" aria-label="Quests">
+        <!-- Quests: projects page -->
+        <li>
+          <article class="quest">
+            <div class="quest-top">
+              <span class="status status-progress">&#9654; IN PROGRESS</span>
+            </div>
+            <h2 class="quest-title">Found the Guildhall</h2>
+            <p class="quest-sub">Portfolio Website</p>
+            <p class="quest-summary">Designed, built, and deployed a retro-styled portfolio from scratch on Cloudflare.</p>
+            <ul class="tags">
+              <li>HTML</li>
+              <li>CSS</li>
+              <li>JavaScript</li>
+              <li>GitHub</li>
+              <li>Cloudflare Workers</li>
+              <li>DNS</li>
+              <li>Email Routing</li>
+              <li>Security Headers</li>
+            </ul>
+            <dl class="quest-dates">
+              <div><dt>Started</dt><dd><time datetime="2026-11-15">11/15/2026</time></dd></div>
+              <div><dt>Completed</dt><dd>&mdash;</dd></div>
+            </dl>
+            <a class="btn" href="/projects/guildhall/">&#9654; VIEW RECORD</a>
+          </article>
+        </li>
+
+        <!-- Quest: homelab -->
+        <li>
+          <article class="quest">
+            <div class="quest-top">
+              <span class="status status-progress">&#9654; IN PROGRESS</span>
+            </div>
+            <h2 class="quest-title">Assemble the Fortress</h2>
+            <p class="quest-sub">Homelab</p>
+            <p class="quest-summary">A segmented security homelab running on Proxmox behind an OPNsense firewall.</p>
+            <ul class="tags">
+              <li>Proxmox</li>
+              <li>OPNsense</li>
+              <li>VLANs</li>
+              <li>Linux</li>
+              <li>Networking</li>
+            </ul>
+            <dl class="quest-dates">
+              <div><dt>Started</dt><dd><time datetime="2026-10-22">10/22/2026</time></dd></div>
+              <div><dt>Completed</dt><dd>&mdash;</dd></div>
+            </dl>
+            <a class="btn" href="/projects/homelab/">&#9654; VIEW RECORD</a>
+          </article>
+        </li>
+
+        <!-- Quest: SIEM (locked until started) -->
+        <li>
+          <article class="quest locked">
+            <div class="quest-top">
+              <span class="quest-icon" aria-hidden="true"><svg viewBox="0 0 13 13" shape-rendering="crispEdges"><use href="#px-lock"/></svg></span>
+              <span class="status status-planned">&#9679; PLANNED</span>
+            </div>
+            <h2 class="quest-title">Build the Watchtower</h2>
+            <p class="quest-sub">Homemade SIEM</p>
+            <p class="quest-summary">A homemade SIEM that collects and analyzes logs from the homelab.</p>
+            <ul class="tags">
+              <li>SIEM</li>
+              <li>Log Analysis</li>
+              <li>Detection</li>
+            </ul>
+            <dl class="quest-dates">
+              <div><dt>Started</dt><dd>&mdash;</dd></div>
+              <div><dt>Completed</dt><dd>&mdash;</dd></div>
+            </dl>
+            <p class="locked-note">LOCKED</p>
+          </article>
+        </li>
+      </ul>
+    </section>
+    <p class="hint">&#9660; SCROLL &#9660;</p>
     <a class="btn" href="/">&#9664; MAIN MENU</a>
   </main>
-
-  <script src="/construction.js" defer></script>
 </body>
 </html>
