@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Establish the Guild Hall | Payton Sinclair</title>
+  <meta name="color-scheme" content="dark">
+  <title>Found the Guildhall | Payton Sinclair</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <meta name="description" content="Projects by Payton Sinclair. Coming soon.">
-  <meta name="robots" content="noindex">
+  <meta name="description" content="Project record: building and deploying a hand-coded portfolio website on Cloudflare.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
@@ -23,12 +23,258 @@
     </nav>
   </header>
 
-  <main class="construction">
-    <h1>LOADING <span class="spinner" aria-hidden="true">-</span></h1>
-    <p class="construction-note">Under Construction</p>
+  <main class="record">
+    <article class="record-doc">
+
+      <!-- Title block -->
+      <header class="record-head">
+        <p class="record-kicker">PROJECT RECORD</p>
+        <h1>Found the Guildhall</h1>
+        <p class="record-lede">Built and deployed an online portfolio using Cloudflare Workers, hand coding, AI tools, and automated deployment from GitHub. </p>
+
+        <dl class="record-facts">
+          <div><dt>Status</dt><dd>Completed</dd></div>
+          <div><dt>Started</dt><dd><time datetime="2026-11-15">11/15/2026</time></dd></div>
+          <div><dt>Completed</dt><dd><time datetime="2026-12-02">12/02/2026</time></dd></div>
+          <div><dt>Live site</dt><dd><a href="/">paytonsinclair.com</a></dd></div>
+          <div class="wide"><dt>Repository</dt><dd><a href="https://github.com/sinclairp7/Portfolio_Website" rel="noopener">github.com/sinclairp7/Portfolio_Website</a></dd></div>
+        </dl>
+      </header>
+
+      <!-- Table of contents -->
+      <nav class="record-toc" aria-label="Contents">
+        <h2>Contents</h2>
+        <ol>
+          <li><a href="#goals">Goals and Requirements</a></li>
+          <li><a href="#architecture">Architecture</a></li>
+          <li><a href="#stack">Tech Stack</a></li>
+          <li><a href="#implementation">Implementation</a></li>
+          <li><a href="#security">Security Measures</a></li>
+          <li><a href="#challenges">Challenges and Solutions</a></li>
+          <li><a href="#results">Results</a></li>
+          <li><a href="#lessons">Lessons Learned</a></li>
+        </ol>
+      </nav>
+
+      <section id="goals">
+        <h2>Goals and Requirements</h2>
+        <p> I needed a personal portfolio website in order to host my projects, resume, and other important information about my work and skills. I chose to build it by hand instead of using a template in order to learn more about how websites work, and to have complete creative control over the style and functionality of my website.</p>
+        
+        <h3>Goals</h3>
+        <ul>
+          <li>Showcase my home projects starting with this site, and including my homelab, SIEM, and future projects.</li>
+          <li>Learn web development and architecture without relying on templates or web builders.</li>
+          <li>Implement my retro video game style while keeping the content easily digestible for recruiters.</li>
+        </ul>
+
+        <h3>Requirements</h3>
+        <ul>
+          <li><strong>Ground up build:</strong> only HTML, CSS, and JavaScript. No web builders or templates.</li>
+          <li><strong>Secure by default:</strong> implement HTTP security headers, do not expose any config or repository files on the live site, and remove any personally identifiable information.</li>
+          <li><strong>Responsive design:</strong> ensure website is adaptable to different screen sizes and devices.</li>
+          <li><strong>Ease of update and maintenance:</strong> Code simply and reuse assets so the website is easy to update and maintain.</li>
+          <li><strong>Engagement:</strong> create an engaging website design that keeps the interest of potential recruiters.</li>
+        </ul>
+
+      </section>
+
+      <section id="architecture">
+        <h2>Architecture</h2>
+        <p> The website is static, built entirely with HTML, CSS, and JavaScript, and hosted on Cloudflare Workers. I write and test it locally, store the source on GitHub, and deploy it to Cloudflare's edge network.</p>
+        <figure class="record-figure">
+          <pre class="record-code">
+            [ VS Code + Live Server ] local editing, testing, and preview
+                        |
+                        |  git push to main
+                        v
+            [ GitHub Code Repository ] source code and version history
+                        |
+                        |  push triggers a build on Cloudflare
+                        v
+            [ Cloudflare Workers Build ] runs npx wrangler deploy
+                        |
+                        |  uploads public/ and applies _headers
+                        v
+            [ Cloudflare Edge Network ] the live website, DNS and HTTPS
+                        |
+                        |  paytonsinclair.com
+                        v
+            [ Visitor's Web Browser ]
+</pre>
+          <figcaption>Deployment workflow from editing on the local machine to deployment on Cloudflare's edge. </figcaption>
+        </figure>
+      </section>
+
+      <section id="stack">
+        <h2>Tech Stack</h2>
+
+        <h3>Front end</h3>
+        <ul>
+          <li>HTML</li>
+          <li>CSS</li>
+          <li>JavaScript</li>
+        </ul>
+
+        <h3>Hosting and infrastructure</h3>
+        <ul>
+          <li>Cloudflare Workers </li>
+          <li>Cloudflare Registrar and DNS</li>
+          <li>Cloudflare Email Routing</li>
+          <li>GitHub Repository</li>
+        </ul>
+
+        <h3>Tools</h3>
+        <ul>
+          <li>Visual Studio Code</li>
+          <li>GitHub and GitHub Desktop</li>
+          <li>AI Coding Assistant</li>
+        </ul>
+      </section>
+
+      <section id="implementation">
+        <h2>Implementation</h2>
+
+        <h3>Hosting and Deployment</h3>
+        <p> To host and deploy my website, I registered my domain through Cloudflare and connected my GitHub repository to a Cloudflare Worker so that every push to the repository deployed the new build automatically.</p>
+        <ul>
+          <li><strong>Automatic deployment:</strong> each push to the GitHub repository triggers a build and deployment on Cloudflare.</li>
+          <li><strong>Publish only the site folder:</strong> wrangler.jsonc points to the public/ directory so only the contents of the public/ folder are uploaded to Cloudflare.</li>
+          <li><strong>Apply custom headers:</strong> the _headers file defines security headers that are applied to all responses that Cloudflare serves.</li>
+          <li><strong>Contact email:</strong> utilized Cloudflare's email routing to forward messages to my personal email.</li>
+        </ul>
+
+        <h3>Front End</h3>
+        <p>All pages share one style sheet and some reusable components. This is to keep the code consistent across pages and makes new pages easy to create and maintain. JavaScript is kept in separate files and is used for dynamic elements in specific pages.</p>
+        <ul>
+          <li><strong>Singular foundation:</strong> a CSS color palette for consistent styling across the site, a shared navigation bar on the top of each page, a reusable retro button, and a reusable temporary under construction page.</li>
+          <li><strong>Layout:</strong> used CSS Flexbox and CSS Grid to construct dynamic layouts for different pages.</li>
+          <li><strong>Title screen:</strong> has a blinking cursor animation made with CSS keyframes.</li>
+          <li><strong>About page:</strong> has credits that open as a scrollable window, but can be toggled into an arcade style credits roll using JavaScript.</li>
+          <li><strong>Projects page:</strong> displays a scrollable window of project cards and links to the project's record.</li>
+          <li><strong>Resume page:</strong> has pixel art icons drawn using SVG graphics which are defined and reused throughout the page. </li>
+          <li><strong>Contact page:</strong> has a guild keeper typewriter dialogue written in JavaScript, with skip and replay button. Also has buttons for social media links and email contact.</li>
+        </ul>
+
+        <h3>Accessibility</h3>
+        <p>I wanted the retro style to render properly for everyone so checked contrast, motion, keyboard navigation, and screen reader compatibility as I worked through this project.</p>
+        <ul>
+          <li><strong>Semantic HTML:</strong> used header, nav, main, article, section, and definition lists.</li>
+          <li><strong>Motion:</strong> animations are either triggered by user interaction, or are very subtle and used sparingly.</li>
+          <li><strong>Contrast and color blindness:</strong> ensured colors had sufficient contrast and avoided relying on color to convey information.</li>
+          <li><strong>Keyboard navigation:</strong> ensured all interactive elements are reachable and operable using a keyboard.</li>
+          <li><strong>Screen readers:</strong> used ARIA and semantic HTML to ensure content is accessible to screen readers.</li>
+        </ul>
+      </section>
+
+      <section id="security">
+        <h2>Security Measures</h2>
+        <p> While the site is small, and has a small attack surface due to its static nature, I still implemented several security measures to ensure the site had browser level protections and didn't expose any files or personal data.</p>
+        <ul>
+          <li><strong>Content Security Policy:</strong> browser only loads resources from this site and from Google Fonts reducing the risk of script injection and cross site scripting.</li>
+          <li><strong>X-Frame-Options:</strong> blocks the site from being embedded in iframes, reducing clickjacking attacks.</li>
+          <li><strong>X-Content-Options:</strong> prevents browsers from guessing file types, so files can't be run as something other than their intended type.</li>
+          <li><strong>Referrer-Policy:</strong> limits how much of a URL follows users when navigating to other sites.</li>
+          <li><strong>Permissions-Policy:</strong> limits unintended features like camera, microphone, and geolocation from being accessed.</li>
+        </ul>
+        <figure class="record-figure">
+          <pre class="record-code"><code>/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Content-Security-Policy: default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com</code></pre>
+          <figcaption>Scored an A on securityheaders.com</figcaption>
+        </figure>
+      </section>
+
+      <section id="challenges">
+        <h2>Challenges and Solutions</h2>
+
+        <div class="challenge">
+          <h3>First Push to GitHub Blocked</h3>
+          <dl>
+            <div><dt>Problem</dt><dd>My first push to GitHub was blocked due to my personal email present in commit metadata.</dd></div>
+            <div><dt>Cause</dt><dd>Git stamps commits with the author's email address that's listed in the local Git configuration. Mine was my personal email address and I had enabled GitHub's setting that blocks pushes containing my personal email address. The email wasn't in the code, but it was present in the commit metadata.</dd></div>
+            <div><dt>Fix</dt><dd>I set Git's author email to my GitHub noreply email address and edited the commit before pushing it.</dd></div>
+            <div><dt>Takeaway</dt><dd>Even when code doesn't contain personal information, metadata can still leak it. Sanitize commit metadata before pushing to a public repository.</dd></div>
+          </dl>
+        </div>
+
+        <div class="challenge">
+          <h3>Configuration Files Publicly Accessible</h3>
+          <dl>
+            <div><dt>Problem</dt><dd>After the first public deployment, configuration files such as wrangler.jsonc and .gitignore were accessible from the public website.</dd></div>
+            <div><dt>Cause</dt><dd>Wrangler automatically includes all files in the project directory when deploying, including configuration files like wrangler.jsonc and .gitignore.</dd></div>
+            <div><dt>Fix</dt><dd>I moved the site's files into a public directory and configured wrangler.jsonc to point to the public directory.</dd></div>
+            <div><dt>Takeaway</dt><dd>Don't rely on automatic defaults for deployment, configure your own explicitly to avoid exposing unnecessary data.</dd></div>
+          </dl>
+        </div>
+
+        <div class="challenge">
+          <h3>Interactive Button was Inoperative</h3>
+          <dl>
+            <div><dt>Problem</dt><dd>The ROLL CREDITS button did not roll the credits when it was clicked.</dd></div>
+            <div><dt>Cause</dt><dd>The script for the ROLL CREDITS function never loaded because the name of the script didn't match the HTML code.</dd></div>
+            <div><dt>Fix</dt><dd>Simply edited the HTML code to match the script name.</dd></div>
+            <div><dt>Takeaway</dt><dd>Always keep your naming conventions consistent when coding.</dd></div>
+          </dl>
+        </div>
+
+        <div class="challenge">
+          <h3>Dark Mode Inverting Graphics</h3>
+          <dl>
+            <div><dt>Problem</dt><dd>In my browser, pixel art graphics were inverted and recolored despite the code being correct.</dd></div>
+            <div><dt>Cause</dt><dd>My browser's dark mode extension was automatically inverting and recoloring the graphics.</dd></div>
+            <div><dt>Fix</dt><dd>I declared color-scheme: dark in the CSS and added meta name="color-scheme" content="dark" to the HTML head.</dd></div>
+            <div><dt>Takeaway</dt><dd>While this issue was caused by a browser extension, declaring a consistent color scheme helps to ensure consistency across different browsers and devices.</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="results">
+        <h2>Results</h2>
+        <p>The site is fully functional and live at paytonsinclair.com, automatically built and deployed by my Cloudflare Worker when changes are pushed to the GitHub repository. It includes a Title Screen, About, Projects, Resume, and Contact page, plus project records for each completed project.</p>
+        <ul>
+          <li><strong>Live and automated:</strong> changes go live a minute after changes are pushed to GitHub without any manual deployment.</li>
+          <li><strong>Security headers:</strong> scored an A on securityheaders.com,and no personal information or configuration files are exposed.</li>
+          <li><strong>Lightweight:</strong> no frameworks or third party libraries are used. The site is written solely in HTML, CSS, and JavaScript.</li>
+        </ul>
+
+        <div class="record-gallery">
+        <figure class="record-figure">
+          <img src="/projects/guildhall/title-screen.png" alt="Retro title screen with the site name and main menu">
+          <figcaption>Title screen</figcaption>
+        </figure>
+        <figure class="record-figure">
+          <img src="/projects/guildhall/resume.png" alt="Resume page styled as an adventurer's guild member card">
+          <figcaption>Resume page</figcaption>
+        </figure>
+        <figure class="record-figure">
+          <img src="/projects/guildhall/quest-log.png" alt="Projects page showing quest cards with status badges">
+          <figcaption>Projects page</figcaption>
+        </figure>
+      </div>
+      </section>
+
+      <section id="lessons">
+        <h2>Lessons Learned</h2>
+        <ul>
+          <li><strong>Verify what's actually deployed:</strong> the exposed configuration files taught me not to trust deployment defaults, and to check the live site after each deployment.</li>
+          <li><strong>Scrub sensitive information before deployment:</strong> small things like security headers, my noreply Git identity, an email alias via Cloudflare, and scrubbing personal information from my resume go a long way towards securing both the website and my personal information.</li>
+          <li><strong>Utilizing the live server for local development:</strong> using a live server allows for real time updates as files are saved, making the development process more efficient.</li>
+        </ul>
+        <h3>What I'd do differently</h3>
+        <ul>
+          <li><strong>Plan the publish folder from the start:</strong> set up the publish folder structure from the beginning to streamline my workflow and to stop files from being accidentally exposed after deployment.</li>
+          <li><strong>Plan CSS class names:</strong> plan CSS class names before writing styles to maintain consistency and readability. Multiple bugs I needed to fix were just naming mismatches that slowed down my development.</li>
+          <li><strong>Keep a running log:</strong> keeping a running log of my development process, including decisions, changes, and issues, would help me track progress, troubleshoot, and write up the project after the fact with much more ease.</li>
+        </ul>
+
+        <p>The site will continue to be updated as I complete more projects as they will get their own entries in the quest log on the projects page.</p>
+      </section>
+    </article>
+
     <a class="btn" href="/projects/">&#9664; QUEST LOG</a>
   </main>
-
-  <script src="/construction.js" defer></script>
 </body>
 </html>
