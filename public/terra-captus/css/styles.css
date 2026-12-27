@@ -1,0 +1,261 @@
+/* Terra Captus — styled to match paytonsinclair.com: neon green frames on
+ * navy, pixel fonts and the brown guild card. */
+
+:root {
+  color-scheme: dark;
+  --bg: #0b0f1a;
+  --text: #d7ffd7;
+  --accent: #39ff88;
+  --highlight: #ffd23f;
+  --orange: #c1660c;
+  --orange-dark: #633311;
+  --parchment: #ffe8c7;
+  --orange-light: #ffb066;
+  --btn-bg: #14ad5f;
+  --btn-border: #0e8f4d;
+  --btn-text: #e4f5e8;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "VT323", monospace;
+  font-size: 1.4rem;
+  text-align: center;
+}
+
+/* Same menu bar as the rest of the site. */
+.topnav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+  padding: 1rem;
+  border-bottom: 4px solid var(--accent);
+  font-size: 1.5rem;
+}
+.topnav a { color: var(--text); text-decoration: none; }
+.topnav a:hover, .topnav a:focus, .topnav a[aria-current="page"] { color: var(--highlight); }
+
+#app { padding: 1.25rem 1rem 2rem; }
+
+.frame {
+  max-width: 66rem;
+  margin: 0 auto;
+  padding: 1rem;
+  border: 4px solid var(--accent);
+  box-shadow: 0 0 0 4px var(--bg), 0 0 0 8px var(--accent);
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(1.1rem, 4vw, 2rem);
+  line-height: 1.5;
+  color: var(--accent);
+}
+.tagline { margin: 0 0 0.5rem; color: var(--highlight); }
+
+.tc-banner {
+  margin: 0 auto 0.75rem;
+  padding: 0.6rem 1rem;
+  max-width: 40rem;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.7rem;
+  line-height: 1.7;
+  color: var(--highlight);
+  border: 3px dashed var(--orange);
+}
+.tc-banner:empty { display: none; }
+.tc-status { margin-bottom: 0.5rem; font-size: 1.6rem; }
+
+.layout { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 1.5rem; }
+.play { flex: 1 1 22rem; max-width: min(36rem, max(18rem, 100vh - 20rem)); min-width: 0; }
+
+/* Board */
+.board-wrap { position: relative; border: 4px solid var(--orange); background: var(--orange-dark); }
+.tc-board {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+.tc-board g[data-color] { cursor: grab; }
+.tc-board g.tc-lifted { opacity: 0.3; }
+
+.tc-board rect.tc-last { fill: #b79a35; }
+.tc-board rect.tc-selected { fill: #2ea862; }
+
+.tc-marks { pointer-events: none; }
+.tc-labels { pointer-events: none; }
+.tc-labels text { font-family: "VT323", monospace; font-size: 20px; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+.tc-marks rect.tc-dot { stroke: var(--bg); stroke-width: 5; }
+.tc-marks rect.tc-ring { fill: none; stroke-width: 8; }
+.tc-marks .tc-dot.tc-ring-move { fill: var(--accent); }
+.tc-marks .tc-dot.tc-ring-drop { fill: #4fd8ff; }
+.tc-marks .tc-ring.tc-ring-move { stroke: var(--accent); }
+.tc-marks .tc-ring.tc-ring-capture { stroke: #ff4d5e; }
+.tc-marks .tc-ring.tc-ring-grab { stroke: var(--highlight); stroke-dasharray: 14 8; }
+.tc-marks .tc-ring.tc-ring-swap { stroke: #4fd8ff; stroke-dasharray: 14 8; }
+.tc-marks .tc-ring.tc-ring-drop { stroke: #4fd8ff; }
+
+/* The piece that follows the pointer during a drag */
+.tc-ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.55));
+}
+.tc-ghost svg { display: block; width: 100%; height: 100%; }
+
+/* Promotion / grab-or-swap chooser, over the board */
+#promo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(11, 15, 26, 0.75);
+}
+#promo:empty { display: none; }
+#promo svg { width: auto; max-width: 100%; height: 9rem; }
+#promo [data-choice] { cursor: pointer; }
+#promo [data-choice]:hover rect:first-child { stroke: var(--highlight); }
+.tc-chooser text { font-family: "VT323", monospace; }
+
+.tc-hint { min-height: 1.4rem; margin: 0.35rem 0; font-size: 1.25rem; color: var(--orange-light); }
+
+/* Buttons */
+.tc-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.btn {
+  min-height: 44px;
+  padding: 0.6rem 0.9rem;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.65rem;
+  color: var(--btn-text);
+  background: var(--btn-bg);
+  border: 4px solid var(--btn-border);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.btn:hover:not(:disabled), .btn:focus-visible {
+  color: var(--bg);
+  background: var(--highlight);
+  border-color: var(--highlight);
+}
+.btn:disabled { opacity: 0.4; cursor: default; }
+
+/* Guild card panels */
+.card {
+  text-align: left;
+  color: var(--parchment);
+  background: var(--orange-dark);
+  border: 4px solid var(--orange);
+}
+.card-head {
+  padding: 0.75rem 1rem;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.65rem;
+  text-shadow: 2px 2px 0 var(--orange-dark);
+  background: var(--orange);
+}
+.card-body { padding: 0.75rem 1rem 1rem; }
+aside.card { flex: 1 1 15rem; max-width: 22rem; min-width: 0; }
+.card h2, legend {
+  margin: 0.5rem 0 0.4rem;
+  padding: 0;
+  font-size: 1.2rem;
+  font-weight: normal;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--orange-light);
+}
+
+.tc-tray { min-height: 2.4rem; padding: 0.2rem; background: rgba(0, 0, 0, 0.25); border: 2px solid var(--orange); }
+.tc-tray svg { display: block; width: auto; max-width: 100%; height: 2rem; }
+
+.tc-history {
+  height: 13rem;
+  overflow-y: auto;
+  padding: 0 0.6rem 0.4rem;
+  font-size: 1.25rem;
+  background: rgba(0, 0, 0, 0.25);
+  border: 2px solid var(--orange);
+}
+.tc-history table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.tc-history th, .tc-history td { padding: 0.1rem 0.25rem; text-align: left; vertical-align: top; font-weight: normal; }
+.tc-history thead th { position: sticky; top: 0; background: #4a260b; }
+.tc-history thead th:first-child { width: 2.6rem; }
+.tc-history thead th:nth-child(2) { color: var(--highlight); }
+.tc-history thead th:nth-child(3) { color: #c4a0ff; }
+
+/* Setup popup */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  overflow-y: auto;
+  padding: 1rem;
+  background: rgba(11, 15, 26, 0.85);
+}
+.dialog {
+  width: 100%;
+  max-width: 27rem;
+  margin: auto;
+  box-shadow: 0 0 0 4px var(--bg), 0 0 0 8px var(--accent);
+}
+.dialog .card-head { text-align: center; }
+fieldset { margin: 0 0 0.75rem; padding: 0; border: 0; min-width: 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.choices label { flex: 1 1 6rem; position: relative; cursor: pointer; }
+.choices input { position: absolute; opacity: 0; }
+.choices span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.25rem 0.5rem;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.25);
+  border: 3px solid var(--orange);
+}
+.choices input:checked + span { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.choices .gold input:checked + span { background: var(--highlight); border-color: var(--highlight); }
+.choices .purple input:checked + span { background: #a974ff; border-color: #a974ff; }
+.choices input:focus-visible + span { outline: 3px solid var(--parchment); outline-offset: 2px; }
+.note { margin: 0.4rem 0 0; font-size: 1.15rem; opacity: 0.85; }
+.btn.start { display: block; width: 100%; margin-top: 0.5rem; font-size: 0.8rem; }
+.link {
+  display: block;
+  margin: 0.75rem auto 0;
+  min-height: 32px;
+  font: inherit;
+  color: var(--parchment);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  #app { padding: 1rem 0.75rem; }
+  .frame { padding: 0.75rem 0.5rem; }
+  .topnav { font-size: 1.3rem; gap: 0.25rem 1rem; }
+  .play { flex-basis: 100%; max-width: 100%; }
+  aside.card { flex-basis: 100%; max-width: 100%; }
+}
+
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+a.link { width: fit-content; }

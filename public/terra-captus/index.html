@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Terra Captus | Payton Sinclair</title>
+  <meta name="description" content="Terra Captus, an original chess-inspired strategy game by Payton Sinclair. Catch or be captured!">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header>
+    <nav class="topnav" aria-label="Main">
+      <a href="/">Home</a>
+      <a href="/about/">About</a>
+      <a href="/projects/">Projects</a>
+      <a href="/resume/">Resume</a>
+      <a href="/contact/">Contact</a>
+      <a href="/terra-captus/" aria-current="page">Game</a>
+    </nav>
+  </header>
+
+  <main id="app">
+    <div class="frame">
+      <h1>TERRA CAPTUS</h1>
+      <p class="tagline">Catch or be captured!</p>
+
+      <div id="banner" class="tc-banner" role="status" aria-label="game banner"></div>
+      <div id="status" class="tc-status" role="status" aria-label="game status"></div>
+
+      <div class="layout">
+        <div class="play">
+          <div class="board-wrap">
+            <div id="board" aria-label="game board"></div>
+            <div id="promo" class="tc-promo" aria-label="choice panel"></div>
+          </div>
+          <div id="hint" class="tc-hint" role="status"></div>
+          <div id="controls" class="tc-controls" aria-label="game controls">
+            <button type="button" class="btn" data-control="menu">New game</button>
+            <a class="btn" href="rules.pdf" target="_blank" rel="noopener">Rules</a>
+            <button type="button" class="btn" data-control="undo">Undo</button>
+            <button type="button" class="btn" data-control="offer">Offer draw</button>
+            <button type="button" class="btn" data-control="accept" hidden>Accept draw</button>
+            <button type="button" class="btn" data-control="decline" hidden>Decline</button>
+            <button type="button" class="btn" data-control="forfeit">Resign</button>
+          </div>
+        </div>
+
+        <aside class="card">
+          <div class="card-head">BATTLE RECORD</div>
+          <div class="card-body">
+            <h2>--- Gold captured ---</h2>
+            <div id="tray-gold" class="tc-tray" aria-label="pieces captured by Gold"></div>
+            <h2>--- Purple captured ---</h2>
+            <div id="tray-purple" class="tc-tray" aria-label="pieces captured by Purple"></div>
+            <h2>--- Moves ---</h2>
+            <div id="history" class="tc-history" tabindex="0" aria-label="move history"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div id="setup" class="overlay" hidden>
+    <form id="setup-form" class="card dialog" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+      <div class="card-head" id="setup-title">NEW GAME</div>
+      <div class="card-body">
+        <fieldset>
+          <legend>--- Opponent ---</legend>
+          <div class="choices">
+            <label><input type="radio" name="mode" value="ai" checked><span>Play the AI</span></label>
+            <label><input type="radio" name="mode" value="two"><span>Control both</span></label>
+          </div>
+          <p id="setup-two" class="note" hidden>Two players on one screen. Gold moves first.</p>
+        </fieldset>
+        <fieldset id="setup-side">
+          <legend>--- Your side ---</legend>
+          <div class="choices">
+            <label class="gold"><input type="radio" name="side" value="gold" checked><span>Gold</span></label>
+            <label class="purple"><input type="radio" name="side" value="purple"><span>Purple</span></label>
+          </div>
+          <p class="note">Gold always moves first.</p>
+        </fieldset>
+        <fieldset id="setup-level">
+          <legend>--- Difficulty ---</legend>
+          <div class="choices">
+            <label><input type="radio" name="level" value="easy"><span>Easy</span></label>
+            <label><input type="radio" name="level" value="medium" checked><span>Medium</span></label>
+            <label><input type="radio" name="level" value="hard"><span>Hard</span></label>
+          </div>
+        </fieldset>
+        <button type="submit" class="btn start" id="setup-start">&#9654; START GAME</button>
+        <a class="link" href="rules.pdf" target="_blank" rel="noopener">Read the rules</a>
+        <button type="button" class="link" id="setup-cancel" hidden>Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/ai.js"></script>
+  <!-- js/ai-host.js runs the AI in a Web Worker (js/ai-worker.js) and
+       falls back to the main thread on file:// pages. -->
+  <script src="js/ai-host.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
