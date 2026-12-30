@@ -19,7 +19,7 @@
 
 const UI_FILES = 'abcdefgh';
 const UI_RANKS = '12345678';
-const UI_TYPES = ['M', 'C', 'G', 'S', 'D', 'L'];
+const UI_TYPES = ['M', 'V', 'G', 'S', 'D', 'L'];
 
 const UI = {
   version: '0.1.0',
@@ -33,6 +33,7 @@ const UI = {
     cream: '#ffe8c7',
     light: '#d9b782',
     dark: '#7d451c',
+    arrow: '#ff8c1a',
   },
 
   /* Square-highlight kinds (TASKS.md "Select and move"): renderBoard
@@ -61,14 +62,14 @@ const UI = {
   },
 
   /* The piece art from the original Terra Captus rules sheet, as SVG
-   * paths in a 100x100 box: Matriarch = crown, Consort = shield,
+   * paths in a 100x100 box: Matriarch = crown, Vanguard = shield,
    * General = flag, Druid = lion head, Sorcerer = tower, Milite =
    * helmet. `body` takes the team colour; `ink` is drawn dark. */
   SHAPES: {
     M: {
       body: 'M 50,11.3 C 44.6,11.3 40.2,15.7 40.2,21.1 C 40.2,26.5 44.6,30.9 50,30.9 C 55.4,30.9 59.8,26.5 59.8,21.1 C 59.8,15.7 55.4,11.3 50,11.3 Z M 38.5,33.7 C 37.5,33.7 36.5,33.8 35.7,34 C 32.1,34.7 29.6,36.7 28,40.3 C 26.3,43.9 25.8,49.3 27,55.9 L 28,57 C 30.5,59.4 34.4,60.8 38.4,60.8 C 42.2,60.8 45.9,59.6 48.4,57.4 L 48.4,36.4 C 44.7,34.6 41.3,33.8 38.5,33.7 Z M 61.5,33.7 C 58.7,33.8 55.3,34.6 51.6,36.4 L 51.6,57.4 C 54.1,59.6 57.8,60.8 61.6,60.8 C 65.6,60.8 69.5,59.4 72,57 L 73,55.9 C 74.2,49.3 73.7,43.9 72,40.3 C 70.4,36.7 67.9,34.7 64.3,34 C 63.5,33.8 62.5,33.7 61.5,33.7 Z M 24.3,36.3 L 24.3,36.3 C 19,36.4 14.5,38.4 11.8,42 C 9.5,45.2 8.3,49.6 9.4,55.5 C 9.6,56.4 9.8,57.4 10.1,58.3 C 14.4,61.6 19.7,61.7 24.1,58.4 C 22.4,50.4 22.9,43.8 25.1,38.9 C 25.5,38 26,37.1 26.6,36.3 C 26.1,36.3 25.5,36.3 25,36.3 L 24.3,36.3 C 24.3,36.3 24.3,36.3 24.3,36.3 Z M 75.7,36.3 C 75.7,36.3 75.7,36.3 75.7,36.3 L 75,36.3 C 74.5,36.3 73.9,36.3 73.4,36.3 C 74,37.1 74.5,38 74.9,38.9 C 77.1,43.8 77.6,50.4 75.9,58.4 C 80.3,61.7 85.6,61.6 89.9,58.3 C 90.2,57.4 90.4,56.4 90.6,55.5 C 91.7,49.6 90.5,45.2 88.2,42 C 85.5,38.4 81,36.4 75.7,36.3 Z M 28.1,61.1 C 29.3,65.7 31.2,70.9 33.9,76.4 L 44.4,76.4 L 48.4,66.3 L 48.4,61.3 C 45.5,63.1 42,64 38.4,64 C 34.8,64 31.1,63 28.1,61.1 Z M 71.9,61.1 C 68.9,63 65.2,64 61.6,64 C 58.1,64 54.5,63.1 51.6,61.3 L 51.6,66.3 L 55.6,76.4 L 66.1,76.4 C 68.8,70.9 70.7,65.7 71.9,61.1 Z M 24.9,61.7 C 20.8,64.2 16,64.6 11.6,62.8 C 13.3,66.9 15.9,71.5 19.5,76.4 L 30.4,76.4 C 27.9,71.1 26.1,66.2 24.9,61.7 Z M 75.1,61.7 C 73.9,66.2 72.1,71.1 69.6,76.4 L 80.5,76.4 C 84.1,71.5 86.7,66.9 88.4,62.8 C 84.1,64.6 79.2,64.2 75.1,61.7 Z M 50,70.9 L 46.1,80.8 L 50,88.7 L 53.9,80.8 Z M 20.8,79.6 L 22.8,87.8 L 29.1,87.8 L 25,83.7 L 29.1,79.6 Z M 36.8,79.6 L 39.8,82.5 L 40.9,83.7 L 36.8,87.8 L 46,87.8 L 42.6,80.9 L 43.1,79.6 Z M 56.9,79.6 L 57.2,80.3 L 57.4,80.9 L 54,87.8 L 63.2,87.8 L 59.1,83.7 L 63.2,79.6 Z M 70.9,79.6 L 73.9,82.5 L 75,83.7 L 70.9,87.8 L 77.2,87.8 L 79.2,79.6 Z M 32.9,80.3 L 29.5,83.7 L 32.9,87.1 L 36.4,83.7 Z M 67.1,80.3 L 63.6,83.7 L 67.1,87.1 L 70.5,83.7 Z M 67.1,80.3',
     },
-    C: {
+    V: {
       body: 'M 50,9 C 54.5,13.1 68.2,21.3 77.3,21.3 L 77.3,37.7 C 77.3,54.1 63.6,78.7 50,91 C 36.4,78.7 22.7,54.1 22.7,37.7 L 22.7,21.3 C 31.8,21.3 45.5,13.1 50,9 Z M 50,9',
     },
     G: {
@@ -138,12 +139,14 @@ const UI = {
   },
 
   /** Render a board as inline-SVG markup (pure string, no DOM).
-   * `view` (optional): { flipped, last: [indices of the last move] }. */
+   * `view` (optional): { flipped, last: [indices of the last move],
+   * arrows: [{ from, to }] drawn by the player }. */
   renderBoard(board, hints, view) {
     UI.validateBoard(board);
     if (hints !== undefined && hints !== null) UI.validateHints(hints);
     const flipped = !!(view && view.flipped);
     const last = (view && view.last) || [];
+    const arrows = (view && Array.isArray(view.arrows)) ? view.arrows : [];
     const out = [];
     const marks = [];
     const labels = []; // drawn last, so pieces never hide the coordinates
@@ -179,9 +182,39 @@ const UI = {
         '" transform="translate(' + at.x + ',' + at.y + ')"><g class="tc-piece">' +
         UI.glyph(p.type) + '</g></g>');
     }
+    /* Player-drawn arrows sit above the pieces and never catch clicks. */
+    const arrowMarks = [];
+    for (const a of arrows) {
+      if (!a || !Number.isInteger(a.from) || !Number.isInteger(a.to)) continue;
+      if (a.from < 0 || a.from > 63 || a.to < 0 || a.to > 63 || a.from === a.to) continue;
+      arrowMarks.push(UI.arrowMarkup(a.from, a.to, flipped));
+    }
+    out.push('<g class="tc-arrows" pointer-events="none" opacity="0.8">' + arrowMarks.join('') + '</g>');
     out.push('<g class="tc-labels">' + labels.join('') + '</g>');
     out.push('</svg>');
     return out.join('');
+  },
+
+  /** One arrow from the centre of square `from` to square `to`, as SVG
+   * markup: a thick shaft ending in a triangular head just inside the
+   * target square. Pure string, coordinates in the 800x800 viewBox. */
+  arrowMarkup(from, to, flipped) {
+    const a = UI.squareXY(from, flipped);
+    const b = UI.squareXY(to, flipped);
+    const x1 = a.x + 50, y1 = a.y + 50, x2 = b.x + 50, y2 = b.y + 50;
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    const ux = (x2 - x1) / len, uy = (y2 - y1) / len; // unit direction
+    const nx = -uy, ny = ux; // perpendicular
+    const tipX = x2 - ux * 12, tipY = y2 - uy * 12;
+    const baseX = tipX - ux * 38, baseY = tipY - uy * 38;
+    const startX = x1 + ux * 22, startY = y1 + uy * 22;
+    const r = (n) => Math.round(n * 10) / 10;
+    const color = UI.PALETTE.arrow;
+    return '<line x1="' + r(startX) + '" y1="' + r(startY) + '" x2="' + r(baseX) + '" y2="' + r(baseY) +
+      '" stroke="' + color + '" stroke-width="18"/>' +
+      '<polygon points="' + r(tipX) + ',' + r(tipY) + ' ' +
+      r(baseX + nx * 26) + ',' + r(baseY + ny * 26) + ' ' +
+      r(baseX - nx * 26) + ',' + r(baseY - ny * 26) + '" fill="' + color + '"/>';
   },
 
   /** Mount `board` (plus optional square highlights) into a DOM

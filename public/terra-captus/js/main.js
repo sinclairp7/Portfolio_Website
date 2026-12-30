@@ -24,7 +24,7 @@
  *
  * The promotion chooser (TASKS.md, §9): a Milite landing on its promotion
  * zone is held ('pending') and opens a chooser panel (#promo) offering
- * General, Consort or Druid; choosing applies the move with that piece
+ * General, Vanguard or Druid; choosing applies the move with that piece
  * (GAME.applyMove's opts.promoteAs) and ends the turn chess-style.
  *
  * The game controls (TASKS.md "Status line, Rex and win banners, new
@@ -69,6 +69,7 @@ const Main = {
   drawOffer: null, // { color } — a §12 draw offer awaiting the opponent's answer; transient, not engine state
   flipped: false, // true puts Purple at the bottom
   lastMove: null, // { from, to, grab, drop } of the latest move, for the square tint
+  arrows: [], // player-drawn arrows [{ from, to }]: right-drag draws, a left click clears
   anim: null, // the move refresh() should animate next, consumed once
   dragged: false, // true while a drag-and-drop is being applied (no replay animation)
   notice: '', // one-off message under the board (e.g. the AI declining a draw)
@@ -122,7 +123,7 @@ const Main = {
    *   means "source staged, awaiting destination"; a set `to` means
    *   "destination staged, awaiting the drop square".
    * - pendingPromotion: { move, color } — a promotion landing (§9) held
-   *   until the chooser says G, C or D.
+   *   until the chooser says G, V or D.
    * - pendingChoice: { square } — a square that is both a grab source
    *   and a swap partner; the tap opened the Grab/Swap chooser. */
   pendingSorcerer: null,
@@ -251,7 +252,7 @@ const Main = {
     if (Main.pendingPromotion) {
       const color = Main.pendingPromotion.color;
       return Rules.PROMO.choices().map(function (type) {
-        return { id: type, label: { G: 'General', C: 'Consort', D: 'Druid' }[type], glyph: type, color: color };
+        return { id: type, label: { G: 'General', V: 'Vanguard', D: 'Druid' }[type], glyph: type, color: color };
       });
     }
     if (Main.pendingChoice) {
@@ -379,7 +380,7 @@ const Main = {
       const match = Main.selectedMoves.find(function (m) { return m.to === index; });
       if (match) {
         if (match.promotion) {
-          /* §9: the landing is held until the chooser says G, C or D. */
+          /* §9: the landing is held until the chooser says G, V or D. */
           Main.pendingSorcerer = null;
           Main.pendingChoice = null;
           Main.pendingPromotion = { move: match, color: Main.state.turn };
@@ -579,6 +580,7 @@ const Main = {
     Main.clearPending();
     Main.drawOffer = null;
     Main.lastMove = null;
+    Main.arrows = [];
     Main.anim = null;
     Main.notice = '';
     Main.maybeAiTurn(); // AI-enabled and its side to move? the AI opens
@@ -601,6 +603,7 @@ const Main = {
     Main.history.length = saved.historyLen; // the undone move leaves the history
     Main.undoState = null; // one step only, until the next move
     Main.lastMove = saved.lastMove || null;
+    Main.arrows = [];
     Main.anim = null;
     Main.notice = '';
     Main.selected = null;
@@ -783,7 +786,7 @@ const Main = {
    * move is applied (the board still shows the actors): the moving
    * team, the piece letter, origin and destination ('→' a move, 'x' a
    * landing capture), '++' when the landing sandwiches two enemy
-   * Milites (§8), '=G'/=C/=D for a promotion (§9), the grabbed piece
+   * Milites (§8), '=G'/=V/=D for a promotion (§9), the grabbed piece
    * in parentheses for a Sorcerer grab (§7.6a) and '↔' for the General
    * swap (§7.6b). */
   notationOf: function (move, opts) {
@@ -850,6 +853,16 @@ const Main = {
     return 'move';
   },
 
+  /** Add an arrow from `from` to `to`, or remove it if it is already
+   * drawn (drawing the same arrow twice erases it, as on chess sites). */
+  toggleArrow: function (from, to) {
+    if (!Number.isInteger(from) || !Number.isInteger(to) || from === to) return false;
+    const at = Main.arrows.findIndex(function (a) { return a.from === from && a.to === to; });
+    if (at >= 0) Main.arrows.splice(at, 1);
+    else Main.arrows.push({ from: from, to: to });
+    return true;
+  },
+
   /** Void every held action (staged grab, promotion hold, chooser) —
    * called whenever the selection changes or a move applies. */
   clearPending: function () {
@@ -899,7 +912,7 @@ const Main = {
         ? [Main.lastMove.from, Main.lastMove.to, Main.lastMove.grab, Main.lastMove.drop]
           .filter(function (i) { return i !== undefined; })
         : [];
-      UI.mountBoard(v.board, Main.state.board, Main.hints(), { flipped: Main.flipped, last: last });
+      UI.mountBoard(v.board, Main.state.board, Main.hints(), { flipped: Main.flipped, last: last, arrows: Main.arrows });
       if (Main.anim) UI.animate(v.board, Main.anim, Main.flipped);
       Main.anim = null;
     }
@@ -976,6 +989,10 @@ function wireBoard(el) {
     if (press && press.ghost) press.ghost.remove();
     press = null;
   }
+  /* Right-drag draws an arrow between two squares. */
+  let arrowStart = null;
+  let arrowDrawn = false;
+
   /* Right-click: put a held piece back and drop the selection. */
   let swallowMenu = false;
   function cancel() {
@@ -989,6 +1006,7 @@ function wireBoard(el) {
     event.preventDefault();
     if (press && press.touch) return; // a long press on a phone is not a right-click
     swallowMenu = false;
+    if (arrowDrawn) { arrowDrawn = false; return; } // this right-click drew an arrow
     cancel();
   });
   /* The menu can open off the board if a drag ends there. */
@@ -1001,7 +1019,16 @@ function wireBoard(el) {
 
   el.addEventListener('pointerdown', function (event) {
     swallowMenu = false;
+    if (event.button === 2 && !press) { // right button: maybe the start of an arrow
+      arrowStart = squareAt(el, event.clientX, event.clientY);
+      arrowDrawn = false;
+      return;
+    }
     if (event.button !== 0 || !event.isPrimary || press) return;
+    if (Main.arrows.length) { // a left click wipes the drawn arrows
+      Main.arrows = [];
+      Main.refresh();
+    }
     const index = squareAt(el, event.clientX, event.clientY);
     if (index === null || !Main.state || Rules.GAME.isOver(Main.state)) return;
     if (Main.aiSide === Main.state.turn) return;
@@ -1042,6 +1069,17 @@ function wireBoard(el) {
   });
 
   window.addEventListener('pointerup', function (event) {
+    if (event.button === 2 && arrowStart !== null) {
+      const start = arrowStart;
+      const end = squareAt(el, event.clientX, event.clientY);
+      arrowStart = null;
+      if (end !== null && end !== start) {
+        Main.toggleArrow(start, end);
+        arrowDrawn = true;
+        Main.refresh();
+      }
+      return;
+    }
     if (!press || event.pointerId !== press.id) return;
     const done = press;
     const index = squareAt(el, event.clientX, event.clientY);

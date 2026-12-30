@@ -47,7 +47,7 @@
  * clone through `Rules.GAME.applyMove` — the same entry point the
  * controller uses — so the returned move is always one the engine
  * accepts. Promotion landings are mandatory (§9) and the only choice is
- * the piece: the search tries all three targets (G/C/D) and keeps the
+ * the piece: the search tries all three targets (G/V/D) and keeps the
  * best, reporting it as `promoteAs`. The §13.4 pass path (the besieged
  * defender with no legal action at all) has no decision content and is
  * reported as `{ pass: true, move: null }` rather than invented away.
@@ -267,7 +267,7 @@ const AI = {
   /* Material values (§2). The Matriarch is 0: she can never be captured
    * by landing (§5), so a material number for her is meaningless — her
    * fate rides on the invasion and siege terms below. */
-  VALUES: { M: 0, L: 100, D: 300, C: 320, G: 340, S: 420 },
+  VALUES: { M: 0, L: 100, D: 300, V: 320, G: 340, S: 420 },
 
   /* Positional weights: INV_W per step of a Matriarch toward the enemy
    * corner (§11.1, max 7 steps), SIEGE_W while a Matriarch is besieged
@@ -367,7 +367,7 @@ const AI = {
    *   side to move, always; `null` only on the §13.4 pass path, where
    *   `pass` is true and the besieged defender's only action is to pass
    *   (no decision content — the board cannot change);
-   * - `promoteAs` — the §9 target ('G'|'C'|'D') when `move` is a
+   * - `promoteAs` — the §9 target ('G'|'V'|'D') when `move` is a
    *   promotion landing, else null;
    * - `score` — the value of the best line from the side-to-move's
    *   perspective (null on the pass path or when not even depth 1

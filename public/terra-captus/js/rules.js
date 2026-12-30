@@ -62,7 +62,7 @@ const COORD = {
 
 /* --- Pieces --------------------------------------------------------- */
 
-const PIECE_TYPES = ['M', 'C', 'G', 'S', 'D', 'L'];
+const PIECE_TYPES = ['M', 'V', 'G', 'S', 'D', 'L'];
 
 const PIECES = {
   /** Uppercase letter for Gold, lowercase for Purple, or null. */
@@ -86,7 +86,7 @@ const PIECES = {
 
 /* --- Board ------------------------------------------------------------
  * A board is a plain array of 64 entries: null (empty) or a piece
- * { color: 'gold'|'purple', type: 'M'|'C'|'G'|'S'|'D'|'L' }.
+ * { color: 'gold'|'purple', type: 'M'|'V'|'G'|'S'|'D'|'L' }.
  */
 
 const BOARD = {
@@ -295,12 +295,12 @@ function generalMoves(board, piece, from, buffed) {
   return out;
 }
 
-/* The arm of a Consort never starts at zero (§7.3, §13.3): every move is
+/* The arm of a Vanguard never starts at zero (§7.3, §13.3): every move is
  * either a cardinal arm stop or a full arm-plus-perpendicular-cap T. */
-const CONSORT_ARMS = [[0, 1], [1, 0], [0, -1], [-1, 0]]; // N, E, S, W
+const VANGUARD_ARMS = [[0, 1], [1, 0], [0, -1], [-1, 0]]; // N, E, S, W
 const ARM_MAX = 3;
 
-function consortMoves(board, piece, from, buffed) {
+function vanguardMoves(board, piece, from, buffed) {
   const file = from % 8;
   const rank = Math.floor(from / 8);
   const out = [];
@@ -316,11 +316,11 @@ function consortMoves(board, piece, from, buffed) {
   /* One T mode: arm = cardinal walk of 1..armMax; every stop is a landing
    * (empty -> move, enemy -> capture which ends the arm, own piece -> the
    * arm ends, §7.3). Only from the END of a full-length arm does the cap
-   * turn capLen squares to either side (rules sheet, "The Consort": turning
+   * turn capLen squares to either side (rules sheet, "The Vanguard": turning
    * after 1 or 2 squares would be a diagonal-looking step, which the
    * diagram does not allow). Every square before the landing must be empty. */
   function tMode(armMax, capLen) {
-    for (const [df, dr] of CONSORT_ARMS) {
+    for (const [df, dr] of VANGUARD_ARMS) {
       let f = file;
       let r = rank;
       for (let len = 1; len <= armMax; len++) {
@@ -419,7 +419,7 @@ function militeMoves(board, piece, from, buffed, moved) {
   /* §9: any landing on the mover's own promotion zone promotes — march,
    * sandwich and cardinal capture alike ("landing includes via sandwich";
    * §5 counts a capture as a landing). The flag tells the engine to swap
-   * the Milite for the player's choice of G/C/D (§9); promotion ends the
+   * the Milite for the player's choice of G/V/D (§9); promotion ends the
    * turn and the new piece acts from the next one. Only the landing is
    * checked, so a Milite sitting in the zone does not promote until it
    * lands there again. */
@@ -495,8 +495,8 @@ const PROMO_ZONE = {
   purple: ['h1', 'h2', 'g1', 'g2'].map((n) => COORD.index(n)),
 };
 
-/* §9: a Milite promotes to one of General, Consort or Druid. */
-const PROMO_CHOICES = ['G', 'C', 'D'];
+/* §9: a Milite promotes to one of General, Vanguard or Druid. */
+const PROMO_CHOICES = ['G', 'V', 'D'];
 
 const PROMO = {
   /** Promotion squares for `color`'s Milites (§9) as a Set of indices. */
@@ -511,7 +511,7 @@ const PROMO = {
     return !!zone && zone.has(index);
   },
 
-  /** The promotion targets (§9) as a fresh array: 'G', 'C' or 'D'.
+  /** The promotion targets (§9) as a fresh array: 'G', 'V' or 'D'.
    * Unlimited supply (§2): the same array is returned any number of times
    * and never depends on what the board already holds. */
   choices() {
@@ -525,7 +525,7 @@ const PROMO = {
 
   /** The piece a Milite becomes after promoting (§9). The promoted piece
    * gets no first-move bonus — that bonus belongs to original Milites only,
-   * and G/C/D never consult the `moved` flag (§7.5). Throws on a colour or
+   * and G/V/D never consult the `moved` flag (§7.5). Throws on a colour or
    * target outside the rules. */
   promotedPiece(color, type) {
     if (color !== 'gold' && color !== 'purple') {
@@ -672,7 +672,7 @@ const MOVES = {
     const moved = !!(opts && opts.moved);
     if (piece.type === 'M') return matriarchMoves(board, piece, index, buffed);
     if (piece.type === 'G') return generalMoves(board, piece, index, buffed);
-    if (piece.type === 'C') return consortMoves(board, piece, index, buffed);
+    if (piece.type === 'V') return vanguardMoves(board, piece, index, buffed);
     if (piece.type === 'D') return druidMoves(board, piece, index, buffed);
     if (piece.type === 'L') return militeMoves(board, piece, index, buffed, moved);
     if (piece.type === 'S') return sorcererMoves(board, piece, index, opts);
@@ -758,7 +758,7 @@ const GAME = {
   },
 
   /** The legal moves of the piece on `index` for the side to move
-   * (§4). `opts.promoteAs` ('G'|'C'|'D') must be given for promotion
+   * (§4). `opts.promoteAs` ('G'|'V'|'D') must be given for promotion
    * landings (§9 — promotion is mandatory, the only choice is the piece);
    * any other move ignores it. The Milite first-move flag and the
    * team's swap flag are read from `state`. Throws once the game is
@@ -808,7 +808,7 @@ const GAME = {
     /* §9: a promotion landing needs the player's choice — validated before
      * anything is mutated, so a rejected move leaves the state untouched. */
     if (match.promotion && !(opts && PROMO.isChoice(opts.promoteAs))) {
-      throw new Error('promotion landing needs opts.promoteAs (G, C or D)');
+      throw new Error('promotion landing needs opts.promoteAs (G, V or D)');
     }
 
     const result = { captured: [], promoted: null, rex: false, rexCaptum: false, winner: null, drawn: false, reason: null };
@@ -868,7 +868,7 @@ const GAME = {
     if (match.promotion) {
       const choice = opts && opts.promoteAs;
       if (!PROMO.isChoice(choice)) {
-        throw new Error('promotion landing needs opts.promoteAs (G, C or D)');
+        throw new Error('promotion landing needs opts.promoteAs (G, V or D)');
       }
       const promoted = PROMO.promotedPiece(piece.color, choice);
       state.board[to] = promoted;
@@ -1059,7 +1059,7 @@ const GAME = {
   },
 };
 
-const INITIAL_FEN = 'msdll3/gcll4/dll5/ll5L/l5LL/5LLD/4LLCG/3LLDSM';
+const INITIAL_FEN = 'msdll3/gvll4/dll5/ll5L/l5LL/5LLD/4LLVG/3LLDSM';
 
 Rules.COORD = COORD;
 Rules.PIECES = PIECES;
